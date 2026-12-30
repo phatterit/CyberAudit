@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Audit Dashboard</title>
+<style>
+:root {
+  --bg:#0b1120;
+  --panel:#111c30;
+  --border:#263750;
+  --text:#e5edf8;
+  --muted:#91a3bc;
+  --green:#21d19f;
+  --blue:#55a8ff;
+  --red:#ff647c;
+  --yellow:#f6c453;
+}
+* {box-sizing:border-box}
+body {
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+}
+header {
+ padding:25px 6%;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo {font-size:21px;font-weight:800}
+.logo span {color:var(--green)}
+.container {max-width:1250px;margin:35px auto;padding:0 20px}
+h1 {font-size:29px;margin-bottom:8px}
+.subtitle {color:var(--muted);margin-bottom:28px}
+.panel {
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:13px;
+ padding:22px;
+ margin-bottom:22px;
+}
+label {display:block;margin-bottom:10px;font-weight:600}
+input[type="text"], .notes-input {
+ width:100%;
+ padding:15px;
+ background:#0b1425;
+ color:white;
+ border:1px solid var(--border);
+ border-radius:8px;
+ outline:none;
+ font-size:15px;
+}
+.notes-input {
+ padding:7px 10px;
+ font-size:12px;
+}
+input:focus {border-color:var(--blue)}
+button {
+ border:0;
+ padding:12px 17px;
+ border-radius:8px;
+ cursor:pointer;
+ font-weight:700;
+ transition:.2s;
+}
+button:hover {filter:brightness(1.15)}
+.primary {background:var(--green);color:#061b16}
+.secondary {background:#233651;color:white}
+.danger {background:#542432;color:#ff9baa}
+.actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.grid {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+ gap:15px;
+}
+.tool {
+ background:#111c30;
+ border:1px solid var(--border);
+ padding:18px;
+ border-radius:12px;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+}
+.tool h3 {margin:0 0 7px;font-size:16px}
+.tool p {font-size:13px;color:var(--muted);min-height:34px;margin:0 0 10px}
+.tool-footer {
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;margin-top:15px;
+}
+.tool a {color:var(--blue);font-size:13px;text-decoration:none}
+.status {
+ font-size:11px;
+ padding:5px 8px;
+ border-radius:5px;
+ background:#27364c;
+ color:var(--muted);
+}
+.status.open {background:#164a3b;color:#62e8bd}
+.stats {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:12px;margin-bottom:22px;
+}
+.stat {
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:10px;padding:17px;
+}
+.stat strong {display:block;font-size:27px;margin-top:8px}
+.stat small {color:var(--muted)}
+table {width:100%;border-collapse:collapse;font-size:13px}
+th,td {padding:12px 9px;text-align:left;border-bottom:1px solid var(--border)}
+th {color:var(--muted)}
+select {
+ background:#0b1425;color:white;
+ border:1px solid var(--border);
+ padding:7px;border-radius:6px;
+}
+footer {text-align:center;color:var(--muted);padding:30px;font-size:12px}
+
+.protocol-group {
+ display:flex;
+ gap:15px;
+ margin-bottom:12px;
+}
+.protocol-option {
+ display:flex;
+ align-items:center;
+ gap:7px;
+ margin:0;
+ cursor:pointer;
+ color:var(--text);
+ font-weight:600;
+}
+input[type="radio"] {
+ width:17px;
+ height:17px;
+ padding:0;
+ margin:0;
+ accent-color:var(--green);
+ cursor:pointer;
+}
+
+@media(max-width:600px){
+ header {padding:18px}
+ h1 {font-size:23px}
+ .container {margin:22px auto}
+ table {font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🛡 CYBER<span>AUDIT</span></div>
+ <div style="color:#21d19f;font-size:12px">WEB DEV TOOLKIT</div>
+</header>
+
+<div class="container">
+
+<h1>Security Audit Dashboard</h1>
+<div class="subtitle">
+Panel szybkiej analizy bezpieczeństwa Twoich projektów WWW.
+</div>
+
+<div class="panel">
+ <label for="target">🌐 Adres strony internetowej</label>
+
+ <div class="protocol-group">
+  <label class="protocol-option">
+   <input type="radio" name="protocol" value="https://" checked>
+   HTTPS
+  </label>
+
+  <label class="protocol-option">
+   <input type="radio" name="protocol" value="http://">
+   HTTP
+  </label>
+ </div>
+
+ <input id="target" type="text"
+  placeholder="np. wp.pl"
+  autocomplete="url">
+
+ <div class="actions">
+  <button class="primary" onclick="runAll()">
+   ▶ Uruchom wszystkie audyty
+  </button>
+  <button class="secondary" onclick="saveProject()">
+   Zapisz projekt
+  </button>
+  <button class="secondary" onclick="clearResults()">
+   Wyczyść wyniki
+  </button>
+ </div>
+
+ <p style="color:#91a3bc;font-size:12px;margin:13px 0 0">
+  Skanery zewnętrzne otwierają się w nowych kartach.
+  Wyniki trzeba zweryfikować w ich raportach.
+ </p>
+</div>
+
+<div class="stats">
+ <div class="stat"><small>Dostępne narzędzia</small><strong id="toolCount">11</strong></div>
+ <div class="stat"><small>Uruchomione audyty</small><strong id="total">0</strong></div>
+ <div class="stat"><small>Oznaczone jako OK</small><strong id="ok">0</strong></div>
+ <div class="stat"><small>Wymagają uwagi</small><strong id="warning">0</strong></div>
+</div>
+
+<h2>🔍 Skanery bezpieczeństwa</h2>
+
+<div class="grid" id="tools"></div>
+
+<div class="panel" style="margin-top:28px">
+ <h2>📋 Raport audytu</h2>
+ <p style="color:#91a3bc;font-size:13px">
+ Statusy ustawiasz po sprawdzeniu raportów poszczególnych skanerów.
+ </p>
+ <div style="overflow-x:auto">
+ <table>
+ <thead>
+ <tr>
+  <th>Narzędzie</th>
+  <th>Status</th>
+  <th>Wynik / uwagi</th>
+ </tr>
+ </thead>
+ <tbody id="report">
+ <tr><td colspan="3">Brak wyników. Uruchom audyt.</td></tr>
+ </tbody>
+ </table>
+ </div>
+ <div class="actions">
+  <button class="primary" onclick="exportCSV()">⬇ Eksport CSV</button>
+  <button class="secondary" onclick="saveHistory()">Zapisz historię</button>
+ </div>
+</div>
+
+<div class="panel">
+ <h2>💡 Ważne informacje</h2>
+ <ul style="color:#aabbd0;line-height:1.9;font-size:13px">
+  <li>Wynik skanera nie jest gwarancją bezpieczeństwa.</li>
+  <li>Niektóre skanery mogą publikować wyniki publicznie.</li>
+  <li>Nie przekazuj publicznym skanerom prywatnych adresów ani tokenów.</li>
+  <li>Testy aktywne wykonuj tylko na własnych systemach lub za zgodą właściciela.</li>
+  <li>Sprawdzaj fałszywe alarmy przed uznaniem podatności za potwierdzoną.</li>
+ </ul>
+</div>
+
+</div>
+
+<footer>
+ CYBER AUDIT DASHBOARD · LOCAL WEB TOOL · 2026
+</footer>
+
+<script>
+const tools = [
+ {
+  name:"VirusTotal",
+  desc:"Malware, phishing, reputacja domeny.",
+  url:u=>"https://www.virustotal.com/gui/home/url",
+  type:"Reputacja URL"
+ },
+ {
+  name:"Sucuri SiteCheck",
+  desc:"Malware, infekcje i czarne listy.",
+  url:u=>"https://sitecheck.sucuri.net/results/"+encodeURIComponent(u),
+  type:"Malware"
+ },
+ {
+  name:"URLScan.io",
+  desc:"Analiza zasobów, skryptów i połączeń.",
+  url:u=>"https://urlscan.io/",
+  type:"Analiza strony"
+ },
+ {
+  name:"HostedScan",
+  desc:"Zewnętrzne skanowanie bezpieczeństwa.",
+  url:u=>"https://hostedscan.com/",
+  type:"Vulnerability scan"
+ },
+ {
+  name:"ScanMySaaS",
+  desc:"Kontrole bezpieczeństwa aplikacji.",
+  url:u=>"https://scanmysaas.com/",
+  type:"Security audit"
+ },
+ {
+  name:"CheckCyber",
+  desc:"SSL, nagłówki, DNS i konfiguracja.",
+  url:u=>"https://checkcyber.net/",
+  type:"Konfiguracja"
+ },
+ {
+  name:"OpenPanel",
+  desc:"Analiza konfiguracji i ekspozycji serwera.",
+  url:u=>"https://openpanel.com/",
+  type:"Server audit"
+ },
+ {
+  name:"Nullscan",
+  desc:"Kontrole podatności aplikacji webowych.",
+  url:u=>"https://nullscan.io/",
+  type:"Web security"
+ },
+ {
+  name:"Shieldome",
+  desc:"Analiza bezpieczeństwa OWASP.",
+  url:u=>"https://shieldome.com/",
+  type:"OWASP"
+ },
+ {
+  name:"SSL Labs",
+  desc:"Certyfikat SSL i konfiguracja TLS.",
+  url:u=>"https://www.ssllabs.com/ssltest/analyze.html?d="+encodeURIComponent(u.replace(/^https?:\/\//i,"").split("/")[0]),
+  type:"SSL/TLS"
+ },
+ {
+  name:"Mozilla Observatory",
+  desc:"Nagłówki HTTP i zabezpieczenia przeglądarki.",
+  url:u=>"https://developer.mozilla.org/en-US/observatory",
+  type:"HTTP headers"
+ }
+];
+
+let records = [];
+
+function getURL(){
+ let value = document.getElementById("target").value.trim();
+
+ if(!value){
+  alert("Wpisz adres strony internetowej.");
+  return null;
+ }
+
+ const protocol = document.querySelector(
+  'input[name="protocol"]:checked'
+ ).value;
+
+ // Usuń istniejący protokół
+ value = value.replace(/^https?:\/\//i, "");
+
+ try {
+  const url = new URL(protocol + value);
+
+  if(!url.hostname.includes(".")){
+   throw new Error("Nieprawidłowa domena");
+  }
+
+  return url.href;
+
+ } catch(e) {
+  alert("Podaj prawidłowy adres, np. wp.pl");
+  return null;
+ }
+}
+
+function renderTools(){
+ document.getElementById("toolCount").textContent = tools.length;
+ document.getElementById("tools").innerHTML = tools.map((t,i)=>`
+ <div class="tool">
+  <div>
+   <h3>${escapeHTML(t.name)}</h3>
+   <p>${escapeHTML(t.desc)}</p>
+  </div>
+  <div class="tool-footer">
+   <span class="status">${escapeHTML(t.type)}</span>
+   <button class="secondary" onclick="runOne(${i})">Otwórz skaner ↗</button>
+  </div>
+ </div>`).join("");
+}
+
+function addRecord(i){
+ const t = tools[i];
+ const existing = records.find(r=>r.name===t.name);
+ if(!existing){
+  records.push({
+   name:t.name,
+   status:"Oczekuje na ocenę",
+   notes:"Otworzono skaner"
+  });
+ }
+ renderReport();
+ updateStats();
+}
+
+function runOne(i){
+ const u = getURL();
+ if(!u) return;
+ addRecord(i);
+ window.open(tools[i].url(u), "_blank", "noopener,noreferrer");
+}
+
+function runAll(){
+ const u = getURL();
+ if(!u) return;
+ tools.forEach((t,i)=>{
+  addRecord(i);
+  if(i===0) {
+   window.open(t.url(u), "_blank", "noopener,noreferrer");
+  }
+ });
+ alert("Zapisano " + tools.length + " pozycji w raporcie. Otwórz pozostałe skanery przyciskiem Otwórz skaner (przeglądarka blokuje automatyczne otwieranie wielu kart naraz).");
+}
+
+function renderReport(){
+ const body = document.getElementById("report");
+ if(!records.length){
+  body.innerHTML = '<tr><td colspan="3">Brak wyników. Uruchom audyt.</td></tr>';
+  return;
+ }
+ body.innerHTML = records.map((r,i)=>`
+ <tr>
+  <td><b>${escapeHTML(r.name)}</b></td>
+  <td>
+   <select onchange="changeStatus(${i}, this.value)">
+    <option ${r.status==="Oczekuje na ocenę"?"selected":""}>Oczekuje na ocenę</option>
+    <option ${r.status==="OK"?"selected":""}>OK</option>
+    <option ${r.status==="WARNING"?"selected":""}>WARNING</option>
+    <option ${r.status==="CRITICAL"?"selected":""}>CRITICAL</option>
+   </select>
+  </td>
+  <td>
+   <input type="text" class="notes-input"
+    value="${escapeHTML(r.notes)}"
+    oninput="changeNotes(${i}, this.value)">
+  </td>
+ </tr>`).join("");
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function changeStatus(i,v){
+ records[i].status = v;
+ updateStats();
+}
+
+function changeNotes(i,v){
+ records[i].notes = v;
+}
+
+function updateStats(){
+ document.getElementById("total").textContent = records.length;
+ document.getElementById("ok").textContent = records.filter(r=>r.status==="OK").length;
+ document.getElementById("warning").textContent = records.filter(r=>["WARNING","CRITICAL"].includes(r.status)).length;
+}
+
+function clearResults(){
+ if(!confirm("Wyczyścić bieżący raport?")) return;
+ records = [];
+ renderReport();
+ updateStats();
+}
+
+function exportCSV(){
+ if(!records.length){alert("Brak danych do eksportu.");return;}
+ const rows = [["Narzędzie","Status","Uwagi"],
+  ...records.map(r=>[r.name,r.status,r.notes])];
+ const csv = "\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
+ const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const a = document.createElement("a");
+ a.href = URL.createObjectURL(blob);
+ a.download = "cyber-audit-report.csv";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function saveHistory(){
+ const data = {
+  target:document.getElementById("target").value,
+  date:new Date().toISOString(),
+  records
+ };
+ const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a = document.createElement("a");
+ a.href = URL.createObjectURL(blob);
+ a.download = "cyber-audit-history.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function saveProject(){
+ const u = getURL();
+ if(!u) return;
+ try{
+  const projects = JSON.parse(localStorage.getItem("cyberProjects")||"[]");
+  if(!projects.includes(u)) projects.push(u);
+  localStorage.setItem("cyberProjects", JSON.stringify(projects));
+  alert("Projekt zapisany lokalnie.");
+ }catch(e){
+  alert("Nie udało się zapisać projektu.");
+ }
+}
+
+renderTools();
+renderReport();
+</script>
+</body>
+</html>

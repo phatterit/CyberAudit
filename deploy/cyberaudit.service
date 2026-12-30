@@ -1,0 +1,30 @@
+[Unit]
+Description=CyberAudit Website Quality & Security Scanner
+After=network.target
+
+[Service]
+Type=simple
+User=cyberaudit
+Group=cyberaudit
+WorkingDirectory=/opt/cyberaudit
+# Adjust the Node.js binary path if needed (check with: which node)
+ExecStart=/usr/bin/node server.js
+Environment=HOST=127.0.0.1 PORT=3000 TRUST_PROXY=1 PUBLIC_HSTS=1
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+# V8 JIT requires writable+executable memory pages
+MemoryDenyWriteExecute=false
+
+[Install]
+WantedBy=multi-user.target

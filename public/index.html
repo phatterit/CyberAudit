@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberAudit — Website Quality &amp; Security Scanner</title>
+  <meta name="description" content="Real website quality and security scanner with TLS, HTTP header, cookie, DNS, performance and SEO checks.">
+  <link rel="canonical" href="https://cyber.nethat.pl/">
+  <meta property="og:title" content="CyberAudit — Website Quality &amp; Security Scanner">
+  <meta property="og:description" content="Real website quality and security scanner with TLS, HTTP header, cookie, DNS, performance and SEO checks.">
+  <meta property="og:url" content="https://cyber.nethat.pl/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://cyber.nethat.pl/favicon.svg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-title">
+          <span class="logo">🛡 CYBER<span>AUDIT</span></span>
+          <span class="brand-by">by nethat.pl</span>
+        </div>
+        <span class="brand-tag" data-i18n="ui.brandTag">QUALITY &amp; SECURITY SCANNER</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en" id="langEn">EN</button>
+        <button type="button" class="lang-btn" data-lang="pl" id="langPl">PL</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero no-print">
+      <h1 data-i18n="ui.heroTitle">Website Quality &amp; Security Audit</h1>
+      <p class="subtitle" data-i18n="ui.heroSubtitle">Run real TLS, HTTP header, cookie, DNS, performance and SEO checks against any site you are authorized to test.</p>
+    </section>
+
+    <section class="panel scan-panel no-print">
+      <form id="scanForm" novalidate>
+        <label for="targetInput" data-i18n="ui.targetLabel">Website URL</label>
+        <div class="input-row">
+          <input
+            id="targetInput"
+            type="text"
+            autocomplete="url"
+            spellcheck="false"
+            placeholder="e.g. example.com or https://example.com"
+            data-i18n-placeholder="ui.targetPlaceholder"
+          >
+          <button type="submit" class="btn primary" id="scanBtn" data-i18n="ui.scanBtn">Run audit</button>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="probesCheckbox" checked>
+          <span data-i18n="ui.probesLabel">Include light sensitive-file exposure probes (/.git, /.env, etc.)</span>
+        </label>
+
+        <p class="notice" data-i18n="ui.authNotice">Only scan websites you own or have explicit permission to test. Probes use non-intrusive GET requests.</p>
+      </form>
+
+      <div id="loadingBox" class="loading-box hidden" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <span id="loadingText"></span>
+      </div>
+
+      <div id="errorBox" class="error-box hidden" role="alert"></div>
+    </section>
+
+    <section id="resultsSection" class="results-section hidden">
+      <div class="executive-page" id="executivePage">
+        <div class="print-only print-report-header">
+          <div class="print-brand-block">
+            <div class="print-logo">🛡 CYBER<span>AUDIT</span><span class="print-by">by nethat.pl</span></div>
+            <div class="print-report-title" data-i18n="ui.printReportTitle">Website Quality &amp; Security Audit Report</div>
+          </div>
+          <div class="print-meta-block">
+            <div class="print-host" id="printTargetHost">-</div>
+            <div class="print-date"><span data-i18n="ui.scannedAtLabel">Audit date</span>: <span id="printScannedAt">-</span></div>
+          </div>
+        </div>
+
+        <div class="panel summary-card">
+          <div class="gauge-wrap">
+            <div id="scoreGauge" class="score-gauge">
+              <svg class="gauge-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="gauge-track" cx="60" cy="60" r="52"></circle>
+                <circle class="gauge-arc" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="gauge-inner">
+                <strong id="scoreValue">--</strong>
+                <small id="gradeValue">N/A</small>
+              </div>
+            </div>
+            <div class="gauge-caption" data-i18n="ui.overallScore">Overall score</div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-item meta-url">
+              <span class="meta-label" data-i18n="ui.finalUrl">Final URL</span>
+              <span class="meta-value" id="metaFinalUrl">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="ui.checksSummaryLabel">Checks summary</span>
+              <span class="meta-value meta-counts-inline" id="metaCounts">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="ui.httpStatus">HTTP status</span>
+              <span class="meta-value" id="metaStatus">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="ui.ipLabel">IP address</span>
+              <span class="meta-value" id="metaIp">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="ui.serverLabel">Server</span>
+              <span class="meta-value" id="metaServer">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="ui.tlsLabel">TLS</span>
+              <span class="meta-value" id="metaTls">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="ui.durationLabel">Duration</span>
+              <span class="meta-value" id="metaDuration">-</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label" data-i18n="ui.scannedAtLabel">Audit date</span>
+              <span class="meta-value" id="metaScannedAt">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="categories-grid" id="categoriesGrid"></div>
+
+        <div class="panel priority-panel" id="priorityPanel">
+          <div class="priority-header">
+            <h2 data-i18n="ui.priorityHeading">Key Issues &amp; Priority Actions</h2>
+          </div>
+          <div id="priorityList" class="priority-list"></div>
+          <p id="priorityMoreNote" class="priority-more hidden"></p>
+        </div>
+
+        <div class="print-only print-page1-footer" data-i18n="ui.printPage1Footer">
+          Executive Summary (Page 1) · Detailed technical findings and remediation steps start on Page 2.
+        </div>
+      </div>
+
+      <div class="panel findings-panel">
+        <div class="findings-header">
+          <h2 data-i18n="ui.findingsHeading">Detailed findings</h2>
+          <div class="export-actions no-print">
+            <button type="button" class="btn secondary" id="exportJsonBtn" data-i18n="ui.exportJson">Export JSON</button>
+            <button type="button" class="btn secondary" id="exportCsvBtn" data-i18n="ui.exportCsv">Export CSV</button>
+            <button type="button" class="btn secondary" id="printBtn" data-i18n="ui.printReport">Print / PDF</button>
+          </div>
+        </div>
+
+        <div class="filter-bar no-print" id="filterBar" role="tablist">
+          <button type="button" class="chip active" data-filter="all" id="filterAllBtn"></button>
+          <button type="button" class="chip" data-filter="fail" id="filterFailBtn"></button>
+          <button type="button" class="chip" data-filter="warn" id="filterWarnBtn"></button>
+          <button type="button" class="chip" data-filter="pass" id="filterPassBtn"></button>
+          <button type="button" class="chip" data-filter="info" id="filterInfoBtn"></button>
+        </div>
+
+        <div id="findingsContainer"></div>
+      </div>
+
+      <section class="panel external-panel no-print">
+        <h2 data-i18n="ui.deepDiveHeading">Deep-dive with external tools</h2>
+        <p class="muted-note" data-i18n="ui.deepDiveNote"></p>
+        <div class="external-grid" id="externalGrid"></div>
+      </section>
+    </section>
+
+    <section class="panel history-panel no-print">
+      <div class="history-header">
+        <h2 data-i18n="ui.historyHeading">Recent scans</h2>
+        <button type="button" class="btn danger-ghost hidden" id="clearHistoryBtn" data-i18n="ui.clearHistory">Clear history</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print" data-i18n="ui.footer">
+    CYBERAUDIT · OPEN-SOURCE WEBSITE QUALITY &amp; SECURITY SCANNER · MIT LICENSE
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

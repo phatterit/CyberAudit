@@ -1,0 +1,41 @@
+{
+  "name": "cyberaudit",
+  "version": "1.0.0",
+  "description": "Zero-dependency website quality & security scanner with web dashboard, CLI, REST API, and full EN/PL localization.",
+  "type": "module",
+  "main": "src/scanner.js",
+  "bin": {
+    "cyberaudit": "bin/cyberaudit.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "scan": "node bin/cyberaudit.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "security",
+    "scanner",
+    "audit",
+    "tls",
+    "http-headers",
+    "csp",
+    "seo",
+    "performance",
+    "i18n",
+    "polish"
+  ],
+  "license": "MIT",
+  "files": [
+    "bin/",
+    "src/",
+    "public/",
+    "server.js",
+    "README.md",
+    "README.pl.md",
+    "LICENSE",
+    "SECURITY.md"
+  ]
+}

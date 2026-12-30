@@ -1,0 +1,17 @@
+# Cloudflare Tunnel configuration for CyberAudit (cyber.nethat.pl)
+#
+# Quick setup commands:
+#   cloudflared tunnel login
+#   cloudflared tunnel create cyberaudit
+#   cloudflared tunnel route dns cyberaudit cyber.nethat.pl
+#   cloudflared service install
+#
+# Place this file at /etc/cloudflared/config.yml and replace <TUNNEL_ID>.
+
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  - hostname: cyber.nethat.pl
+    service: http://127.0.0.1:3000
+  - service: http_status:404
